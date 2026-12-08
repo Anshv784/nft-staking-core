@@ -16,4 +16,12 @@ pub enum StakingError {
     FreezePeriodNotElapsed,
     #[msg("Overflow")]
     Overflow,
+    #[msg("No full day of rewards to claim yet")]
+    NothingToClaim,
+    #[msg("Collection has no total_staked attribute")]
+    MissingCollectionStats,
+    #[msg("Only the config admin can do this")]
+    Unauthorized,
+    #[msg("Open hour must be before close hour, both within 0..=24")]
+    InvalidHours,
 }

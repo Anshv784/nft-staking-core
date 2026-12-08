@@ -2,7 +2,9 @@ use anchor_lang::prelude::*;
 use mpl_core::{
     ID as MPL_CORE_ID,
     instructions::CreateCollectionV2CpiBuilder,
+    types::{Attribute, Attributes, Plugin, PluginAuthority, PluginAuthorityPair},
 };
+use crate::utils::TOTAL_STAKED;
 
 #[derive(Accounts)]
 pub struct CreateCollection<'info> {
@@ -40,6 +42,13 @@ impl<'info> CreateCollection<'info> {
             .system_program(&self.system_program.to_account_info())
             .name(name)
             .uri(uri)
+            // Collection-level staking stats, only our PDA can change them
+            .plugins(vec![PluginAuthorityPair {
+                plugin: Plugin::Attributes(Attributes {
+                    attribute_list: vec![Attribute { key: TOTAL_STAKED.to_string(), value: "0".to_string() }],
+                }),
+                authority: Some(PluginAuthority::UpdateAuthority),
+            }])
             .invoke_signed(&[signer_seeds])?;
 
         Ok(())

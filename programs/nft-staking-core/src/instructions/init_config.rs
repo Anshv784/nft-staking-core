@@ -37,14 +37,16 @@ pub struct InitConfig<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 impl InitConfig<'_> {
-    pub fn init_config(&mut self, points_per_stake: u32, freeze_period: u8, bumps: &InitConfigBumps) -> Result<()> {
+    pub fn init_config(&mut self, points_per_stake: u32, freeze_period: u8, burn_bonus: u64, bumps: &InitConfigBumps) -> Result<()> {
         // Validate collection account
         let base_collection = BaseCollectionV1::try_from(&self.collection.to_account_info())?;
         require!(base_collection.update_authority == self.update_authority.key(), StakingError::InvalidAuthority);
 
         self.config.set_inner(Config {
+            admin: self.admin.key(),
             points_per_stake, 
             freeze_period, 
+            burn_bonus,
             rewards_bump: bumps.rewards_mint, 
             config_bump: bumps.config });
         Ok(())
